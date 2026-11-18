@@ -56,6 +56,13 @@ feature {NONE} -- Initialization
 --			add_widgets
 			add_html_colors
 			set_minimum_size (500, 500)
+			resize_actions.force_extend (agent on_resize)
+		end
+
+	on_resize
+			-- Just to try to fix scrolling too far.
+		do
+			crop
 		end
 
 feature {NONE} -- Implementation

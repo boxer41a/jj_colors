@@ -65,7 +65,7 @@ feature {NONE} -- Initialization
 			left_split.extend (hsb_blender_view)
 			right_split.extend (html_colors_view)
 				-- Position scrollbars
-			html_colors_view.resize_if_necessary
+--			html_colors_view.resize_if_necessary
 --			hsb_spectrum_view.resize_if_necessary
 --			hsb_blender_view.resize_if_necessary
 
@@ -74,6 +74,12 @@ feature {NONE} -- Initialization
 			hsb_blender_view.set_minimum_size (400, 580)
 --			set_size (1500, 1000)
 			set_position (100, 100)
+
+--			html_colors_view.show
+--			html_colors_view.crop
+			html_colors_view.resize_if_necessary
+--			html_colors_view.set_autoscroll_border (20)
+--			hsb_spectrum_view.crop
 		end
 
 

@@ -70,7 +70,8 @@ create
 	make,
 	make_with_alpha,
 	make_with_rgb,
-	make_with_rgba
+	make_with_rgba,
+	make_with_rgba_32
 
 feature {NONE} -- Implementation
 
@@ -209,6 +210,21 @@ feature {NONE} -- Implementation
 				-- Alpha is quantized directly to 256 values, so rounding introduces a
 				-- maximum absolute error of half a step:   0.5 / 255 ~ 0.001961
 			correct_alpha: (as_rgba.alpha - a_alpha).abs <= (0.5 / 255.0)
+		end
+
+	make_with_rgba_32 (a_rgba: NATURAL_32)
+			-- Create a color from RGBA components of `a_rgba' packed
+			-- in AABBGGRR byte order
+		local
+			r, g, b, a: REAL_64
+			m: NATURAL_32
+		do
+			m := Max_value.to_natural_32
+			r := (a_rgba & m).to_real_64 / m
+			g := ((a_rgba |>> 8) & m).to_real_64 / m
+			b := ((a_rgba |>> 16) & m).to_real_64 / m
+			a := ((a_rgba |>> 24) & m).to_real_64 / m
+			make_with_rgba (r, g, b, a)
 		end
 
 feature -- Access
@@ -381,6 +397,31 @@ feature -- Query
 			a := alpha / Max_value
 				-- Finish the Result
 			Result := [r.max (0), g.max (0), b.max (0), a.max (0), a]
+		end
+
+	as_rgba_8: TUPLE [red, green, blue, alpha: NATURAL_8]
+			-- RGBA components, each in the range 0 to 255
+		local
+			rgba: like as_rgba
+		do
+			rgba := as_rgba
+			Result := [(rgba.red * 255.0).rounded.to_natural_8,
+							(rgba.green * 255.0).rounded.to_natural_8,
+							(rgba.blue * 255.0).rounded.to_natural_8,
+							(rgba.alpha * 255.0).rounded.to_natural_8]
+		end
+
+	as_rgba_32: NATURAL_32
+			-- RGBA components packed into a 32-bit unsigned integer
+			-- in AABBGGRR byte order
+		local
+			rgba: like as_rgba_8
+		do
+			rgba := as_rgba_8
+			Result := rgba.red.to_natural_32 |
+				(rgba.green.to_natural_32 |<< 8) |
+				(rgba.blue.to_natural_32 |<< 16) |
+				(rgba.alpha.to_natural_32 |<< 24)
 		end
 
 	as_grayscale: HSB_COLOR

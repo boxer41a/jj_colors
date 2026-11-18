@@ -332,7 +332,7 @@ feature {NONE} -- Implementation
 			x := other_brightness_spin.x_position - (other_saturation_spin.width + gap)
 			fixed.set_item_position (other_saturation_spin, x, y)
 			x := other_saturation_spin.x_position - (other_hue_spin.width + gap)
-			fixed.set_item_position (other_hue_spin, other_hue_spin.width + gap, y)
+			fixed.set_item_position (other_hue_spin, x, y)
 				-- Other HSB labels
 			x := other_hue_spin.x_position
 			y := other_hue_spin.y_position + other_hue_spin.height
@@ -526,7 +526,7 @@ feature {NONE} -- Basic operations
 			str: STRING
 		do
 				-- Calculate color using RGB formula in {HSB_COLOR}.over
-			overlapped_rectangle_color := other_rectangle_color.over (rectangle_color)
+			overlapped_rectangle_color := other_rectangle_color.over (rectangle_color.over (background_color))
 			ev_col := as_ev_color (overlapped_rectangle_color)
 			overlapped_rectangle.set_background_color (ev_col)
 			str := "R = " + real_formatter.formatted (ev_col.red).out + "%N%

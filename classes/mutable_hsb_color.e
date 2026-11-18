@@ -19,7 +19,8 @@ create
 	make,
 	make_with_alpha,
 	make_with_rgb,
-	make_with_rgba
+	make_with_rgba,
+	make_with_rgba_32
 
 feature -- Element change
 
@@ -106,6 +107,13 @@ feature -- Element change
 				-- Alpha is quantized directly to 256 values, so rounding introduces a
 				-- maximum absolute error of half a step:   0.5 / 255 ~ 0.001961
 			correct_alpha: (as_rgba.alpha - a_alpha).abs <= (0.5 / 255.0)
+		end
+
+	set_with_rgba_32 (a_rgba: NATURAL_32)
+			-- Create a color from RGBA components of `a_rgba' packed
+			-- in AABBGGRR byte order
+		do
+			make_with_rgba_32 (a_rgba)
 		end
 
 	set_hue (a_value: INTEGER)
