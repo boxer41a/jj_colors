@@ -27,17 +27,17 @@ note
 		|     //////////////////////////////////// |
 		|                                          |
         |__________________________________________|
-        		
+
 		The color for the `overlapped_rectangle'
 		is produced by blending using an RGB formula (i.e. the HSB
 		values are converted to red-blue-green values and alpha-blended).
 		The color for the `other_overlapped_rectangle' is produced from
 		a formula that uses the `hue', `saturation', and `brightness'
 		values of the {HSB_COLOR} directly.
-		
+
 		I used EV_TEXT for the rectangular areas because they reacted
 		well to color changes.  I tried with EV_MODEL_RECTANGLE in a
-		EV_MODEL_WORLD, but they did not get drawn right away (i.e. 
+		EV_MODEL_WORLD, but they did not get drawn right away (i.e.
 		there was an unaceptable delay between a spinner change and
 		the color actually showing up.)
 		]"
@@ -102,7 +102,7 @@ feature {NONE} -- Initialization
 			create background_saturation_label.make_with_text ("Saturation")
 			create background_brightness_label.make_with_text ("Brighness")
 			create background_alpha_label.make_with_text ("Alpha")
-			create background_hue_spin.make_with_value_range (range)
+			create background_hue_spin.make_with_value_range (hue_range)
 			create background_saturation_spin.make_with_value_range (range)
 			create background_brightness_spin.make_with_value_range (range)
 			create background_alpha_spin.make_with_value_range (range)
@@ -117,7 +117,7 @@ feature {NONE} -- Initialization
 			create rectangle_saturation_label.make_with_text ("Saturation")
 			create rectangle_brightness_label.make_with_text ("Brightness")
 			create rectangle_alpha_label.make_with_text ("Alpha")
-			create rectangle_hue_spin.make_with_value_range (range)
+			create rectangle_hue_spin.make_with_value_range (hue_range)
 			create rectangle_saturation_spin.make_with_value_range (range)
 			create rectangle_brightness_spin.make_with_value_range (range)
 			create rectangle_alpha_spin.make_with_value_range (range)
@@ -129,7 +129,7 @@ feature {NONE} -- Initialization
 			create other_saturation_label.make_with_text ("Saturation")
 			create other_brightness_label.make_with_text ("Brightness")
 			create other_alpha_label.make_with_text ("Alpha")
-			create other_hue_spin.make_with_value_range (range)
+			create other_hue_spin.make_with_value_range (hue_range)
 			create other_saturation_spin.make_with_value_range (range)
 			create other_brightness_spin.make_with_value_range (range)
 			create other_alpha_spin.make_with_value_range (range)
@@ -199,9 +199,9 @@ feature {NONE} -- Initialization
 			position_overlapped_rectangle
 				-- Initialize the colors of the rectangles
 			create fac
-			on_drop_color (background, as_ev_color (fac.black))
-			on_drop_color (rectangle, as_ev_color (fac.red))
-			on_drop_color (other_rectangle, as_ev_color (fac.green))
+			on_drop_color (background, color_to_ev_color (fac.black))
+			on_drop_color (rectangle, color_to_ev_color (fac.red))
+			on_drop_color (other_rectangle, color_to_ev_color (fac.green))
 				-- Add actions to rectangles and controls
 			add_actions
 		end
@@ -379,6 +379,10 @@ feature {NONE} -- Implementation
 			background.drop_actions.extend (agent on_drop_color (background, ?))
 			rectangle.drop_actions.extend (agent on_drop_color (rectangle, ?))
 			other_rectangle.drop_actions.extend (agent on_drop_color (other_rectangle, ?))
+				-- Hue spinners wrap
+			background_hue_spin.change_actions.extend (agent wrap_spinner (background_hue_spin, ?))
+			rectangle_hue_spin.change_actions.extend (agent wrap_spinner (rectangle_hue_spin, ?))
+			other_hue_spin.change_actions.extend (agent wrap_spinner (other_hue_spin, ?))
 				-- Spinners
 			background_hue_spin.change_actions.extend (agent update_background_color)
 			background_saturation_spin.change_actions.extend (agent update_background_color)
@@ -394,6 +398,16 @@ feature {NONE} -- Implementation
 		end
 
 feature {NONE} -- Basic operations
+
+	wrap_spinner (a_spinner: EV_SPIN_BUTTON; a_value: INTEGER)
+			-- does not work
+		do
+			if a_spinner.value < 0 then
+				a_spinner.set_value ({HSB_COLOR}.max_value)
+			elseif a_value >  {HSB_COLOR}.max_value then
+				a_spinner.set_value (0)
+			end
+		end
 
 	on_drop_color (a_rectangle: like rectangle; a_color: EV_COLOR)
 			-- React to the drop of a color on `a_rectangle' by
@@ -437,7 +451,7 @@ feature {NONE} -- Basic operations
 			s := background_saturation_spin.value
 			b := background_brightness_spin.value
 			create background_color.make (h, s, b)
-			ev_col := as_ev_color (background_color)
+			ev_col := color_to_ev_color (background_color)
 			background.set_background_color (ev_col)
 			str := "R = " + real_formatter.formatted (ev_col.red).out + "%N%
 				%G = " + real_formatter.formatted (ev_col.green).out + "%N%
@@ -448,8 +462,8 @@ feature {NONE} -- Basic operations
 				%B = " + int_formatter.formatted (background_color.brightness).out + "%N%
 				%a = " + int_formatter.formatted (background_color.alpha).out
 			background_text.set_text (str)
-			background_text.set_background_color (as_ev_color (background_color))
-			background_text.set_foreground_color (as_ev_color (background_color.complement))
+			background_text.set_background_color (color_to_ev_color (background_color))
+			background_text.set_foreground_color (color_to_ev_color (background_color.complement))
 				-- Need to update the color of the other two rectangles and overlap
 			update_rectangle_color (0)
 			update_other_color (0)
@@ -470,7 +484,7 @@ feature {NONE} -- Basic operations
 			a := rectangle_alpha_spin.value
 			rectangle_color.set (h, s, b)
 			rectangle_color.set_alpha (a)
-			ev_col := as_ev_color (rectangle_color.over (background_color))
+			ev_col := color_to_ev_color (rectangle_color.over (background_color))
 			rectangle.set_background_color (ev_col)
 			str := "R = " + real_formatter.formatted (ev_col.red).out + "%N%
 				%G = " + real_formatter.formatted (ev_col.green).out + "%N%
@@ -482,7 +496,7 @@ feature {NONE} -- Basic operations
 				%a = " + int_formatter.formatted (rectangle_color.alpha).out
 			rectangle_text.set_text (str)
 			rectangle_text.set_background_color (ev_col)
-			rectangle_text.set_foreground_color (as_ev_color (rectangle_color.complement))
+			rectangle_text.set_foreground_color (color_to_ev_color (rectangle_color.complement))
 				-- Update the overlapping region's color
 			update_overlap
 		end
@@ -502,7 +516,7 @@ feature {NONE} -- Basic operations
 			a := other_alpha_spin.value
 			other_rectangle_color.set (h, s, b)
 			other_rectangle_color.set_alpha (a)
-			ev_col := as_ev_color (other_rectangle_color.over (background_color))
+			ev_col := color_to_ev_color (other_rectangle_color.over (background_color))
 			other_rectangle.set_background_color (ev_col)
 			str := "R = " + real_formatter.formatted (ev_col.red).out + "%N%
 				%G = " + real_formatter.formatted (ev_col.green).out + "%N%
@@ -514,7 +528,7 @@ feature {NONE} -- Basic operations
 				%a = " + int_formatter.formatted (other_rectangle_color.alpha).out
 			other_rectangle_text.set_text (str)
 			other_rectangle_text.set_background_color (ev_col)
-			other_rectangle_text.set_foreground_color (as_ev_color (other_rectangle_color.complement))
+			other_rectangle_text.set_foreground_color (color_to_ev_color (other_rectangle_color.complement))
 				-- Update the overlapping region's color
 			update_overlap
 		end
@@ -527,7 +541,7 @@ feature {NONE} -- Basic operations
 		do
 				-- Calculate color using RGB formula in {HSB_COLOR}.over
 			overlapped_rectangle_color := other_rectangle_color.over (rectangle_color.over (background_color))
-			ev_col := as_ev_color (overlapped_rectangle_color)
+			ev_col := color_to_ev_color (overlapped_rectangle_color)
 			overlapped_rectangle.set_background_color (ev_col)
 			str := "R = " + real_formatter.formatted (ev_col.red).out + "%N%
 				%G = " + real_formatter.formatted (ev_col.green).out + "%N%
@@ -539,10 +553,10 @@ feature {NONE} -- Basic operations
 				%a = " + int_formatter.formatted (overlapped_rectangle_color.alpha).out
 			overlapped_rectangle_text.set_text (str)
 			overlapped_rectangle_text.set_background_color (ev_col)
-			overlapped_rectangle_text.set_foreground_color (as_ev_color (overlapped_rectangle_color.complement))
+			overlapped_rectangle_text.set_foreground_color (color_to_ev_color (overlapped_rectangle_color.complement))
 --				-- Calculate color using HSB formula in {HSB_COLOR}.`hsb_over'
 --			other_overlapped_rectangle_color := other_rectangle_color.hsb_over (rectangle_color)
---			ev_col := as_ev_color (other_overlapped_rectangle_color)
+--			ev_col := color_to_ev_color (other_overlapped_rectangle_color)
 --			other_overlapped_rectangle.set_background_color (ev_col)
 --			str := "R = " + real_formatter.formatted (ev_col.red).out + "%N%
 --				%G = " + real_formatter.formatted (ev_col.green).out + "%N%
@@ -554,7 +568,7 @@ feature {NONE} -- Basic operations
 --				%a = " + int_formatter.formatted (other_overlapped_rectangle_color.alpha).out
 --			other_overlapped_rectangle_text.set_text (str)
 --			other_overlapped_rectangle_text.set_background_color (ev_col)
---			other_overlapped_rectangle_text.set_foreground_color (as_ev_color (overlapped_rectangle_color.complement))
+--			other_overlapped_rectangle_text.set_foreground_color (color_to_ev_color (overlapped_rectangle_color.complement))
 		end
 
 feature {NONE} -- Contract support
@@ -574,6 +588,12 @@ feature {NONE} -- Implementation
 			-- Used to set range for spin buttons
 		once
 			create Result.make (0, {HSB_COLOR}.max_value)
+		end
+
+	hue_range: INTEGER_INTERVAL
+			-- Used to set range for hue spin buttons, allowing wrapping
+		do
+			create Result.make (-1,  {HSB_COLOR}.max_value.to_integer_32 + 1)
 		end
 
 	margin: INTEGER = 10

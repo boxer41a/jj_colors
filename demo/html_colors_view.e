@@ -55,7 +55,7 @@ feature {NONE} -- Initialization
 --			is_autoscroll_enabled := true
 --			add_widgets
 			add_html_colors
-			set_minimum_size (500, 500)
+			set_minimum_size (300, 300)
 			resize_actions.force_extend (agent on_resize)
 		end
 
@@ -171,19 +171,19 @@ feature {NONE} -- Implementation
 			gap := 6
 				-- Make background rectangle
 			create rec.make_rectangle (0, 0, 3 * bar_width, 2 * bar_height)
-			rec.set_background_color (as_ev_color (a_color))
-			rec.set_foreground_color (as_ev_color (a_color))
+			rec.set_background_color (color_to_ev_color (a_color))
+			rec.set_foreground_color (color_to_ev_color (a_color))
 			Result.extend (rec)
 			rec.set_pebble (a_color)
 				-- Make the name
 			create t.make_with_text (a_name)
 			t.set_point_position (rec.point_a_x + gap, rec.y)
-			t.set_foreground_color (as_ev_color (a_color.complement))
+			t.set_foreground_color (color_to_ev_color (a_color.complement))
 			Result.extend (t)
 				-- Make HSB texts and rectangle
 			create t.make_with_text (a_color.out + "%N" + a_color.out_in_degrees)
 			t.set_x_y (rec.x, rec.y)
-			t.set_foreground_color (as_ev_color (a_color.complement))
+			t.set_foreground_color (color_to_ev_color (a_color.complement))
 			Result.extend (t)
 		end
 

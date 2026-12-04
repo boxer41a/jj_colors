@@ -42,6 +42,7 @@ feature {NONE} -- Initialization
 			create html_colors_view
 			create hsb_color_summations_view
 			create hsb_blender_view
+			create hsb_image_view
 		end
 
 	initialize
@@ -61,17 +62,18 @@ feature {NONE} -- Initialization
 			extend (h_split)
 			h_split.extend (left_split)
 			h_split.extend (right_split)
-			left_split.extend (hsb_spectrum_view)
-			left_split.extend (hsb_blender_view)
-			right_split.extend (html_colors_view)
+--			left_split.extend (hsb_spectrum_view)
+--			left_split.extend (hsb_blender_view)
+--			right_split.extend (html_colors_view)
+			right_split.extend (hsb_image_view)
 				-- Position scrollbars
 --			html_colors_view.resize_if_necessary
 --			hsb_spectrum_view.resize_if_necessary
 --			hsb_blender_view.resize_if_necessary
 
-			hsb_spectrum_view.set_minimum_size (1100, 600)
+--			hsb_spectrum_view.set_minimum_size (1100, 600)
 --			html_colors_view.set_minimum_size (400, 340)
-			hsb_blender_view.set_minimum_size (400, 580)
+--			hsb_blender_view.set_minimum_size (400, 580)
 --			set_size (1500, 1000)
 			set_position (100, 100)
 
@@ -127,5 +129,8 @@ feature {NONE} -- Implementation / Constants
 	hsb_blender_view: HSB_BLENDER_VIEW
 			-- Allows a color to placed over another color to
 			-- demontrate the alpha blending
+
+	hsb_image_view: HSB_IMAGE_VIEW
+			-- Demonstrates HSB_IMAGE by displaying pixmaps
 
 end

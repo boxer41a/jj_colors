@@ -53,7 +53,14 @@ feature {NONE} -- Initialization
 		do
 			Precursor {EV_MODEL_WORLD_CELL}
 			add_widgets
-			set_minimum_size (800, 500)
+			set_minimum_size (600, 300)
+			resize_actions.force_extend (agent on_resize)
+		end
+
+	on_resize
+			-- Just to try to fix scrolling too far.
+		do
+			crop
 		end
 
 feature {NONE} -- Implementation
@@ -151,8 +158,8 @@ feature {NONE} -- Implementation
 				create c.make (i, {HSB_COLOR}.Max_value, {HSB_COLOR}.Mid_value)
 				create rec.make_rectangle (i * w, 0, w, h)
 				rec.set_pebble (c)
-				rec.set_background_color (as_ev_color (c))
-				rec.set_foreground_color (as_ev_color (c))
+				rec.set_background_color (color_to_ev_color (c))
+				rec.set_foreground_color (color_to_ev_color (c))
 				s := rgb_fac.name (c)
 				if s ~ "Unknown" then
 					s := html_fac.name (c)
@@ -215,9 +222,9 @@ feature {NONE} -- Implementation
 			create col.make_with_rgb (a_color.red, a_color.green, a_color.blue)
 			create my_rec.make_rectangle (0, 0 , a_size, a_size)
 			my_rec.set_x_y (rec.x + a_size + gap, rec.y)
-			my_rec.set_background_color (as_ev_color (col))
-			my_rec.set_foreground_color (as_ev_color (col))
-			my_rec.set_pebble (as_ev_color (col))
+			my_rec.set_background_color (color_to_ev_color (col))
+			my_rec.set_foreground_color (color_to_ev_color (col))
+			my_rec.set_pebble (color_to_ev_color (col))
 			Result.extend (my_rec)
 				-- Make the change in saturation columns
 			create col2.make_with_rgb (a_color.red, a_color.green, a_color.blue)
@@ -244,8 +251,8 @@ feature {NONE} -- Implementation
 					-- Create the rectangle
 				create rec.make_rectangle (0, 0, a_size, bar_s)
 				rec.set_x_y (x, y)
-				rec.set_background_color (as_ev_color (col))
-				rec.set_pebble (as_ev_color (col))
+				rec.set_background_color (color_to_ev_color (col))
+				rec.set_pebble (color_to_ev_color (col))
 				Result.extend (rec)
 				create t.make_with_text (col.saturation.out)
 				t.set_x_y (rec.x, rec.y)
@@ -253,19 +260,19 @@ feature {NONE} -- Implementation
 				if i > n then
 					rec.set_foreground_color (Black)
 				else
-					rec.set_foreground_color (as_ev_color (col))
+					rec.set_foreground_color (color_to_ev_color (col))
 				end
 					-- Show grey scale in middle, using `col' of saturation row
 					-- Create the rectangle
 				y := prev_rec.y
 				create rec.make_rectangle (0, 0, a_size, bar_s)
 				rec.set_x_y (x, y)
-				rec.set_background_color (as_ev_color (col.as_grayscale))
-				rec.set_pebble (as_ev_color (col.as_grayscale))
+				rec.set_background_color (color_to_ev_color (col.as_grayscale))
+				rec.set_pebble (color_to_ev_color (col.as_grayscale))
 				if i > n then
 					rec.set_foreground_color (Black)
 				else
-					rec.set_foreground_color (as_ev_color (col))
+					rec.set_foreground_color (color_to_ev_color (col))
 				end
 				Result.extend (rec)
 					-- Increment the `lightness' level
@@ -274,12 +281,12 @@ feature {NONE} -- Implementation
 				y := prev_rec.y + bar_s + bar_s // 2
 				create rec.make_rectangle (0, 0, a_size, bar_s)
 				rec.set_x_y (x, y)
-				rec.set_background_color (as_ev_color (col2))
-				rec.set_pebble (as_ev_color (col2))
+				rec.set_background_color (color_to_ev_color (col2))
+				rec.set_pebble (color_to_ev_color (col2))
 				if i > n then
 					rec.set_foreground_color (Black)
 				else
-					rec.set_foreground_color (as_ev_color (col2))
+					rec.set_foreground_color (color_to_ev_color (col2))
 				end
 				Result.extend (rec)
 				i := i + 1

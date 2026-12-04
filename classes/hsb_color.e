@@ -395,8 +395,13 @@ feature -- Query
 			b := b + m
 				-- Do not pre-multiply rgb values, because that is expected by `over'
 			a := alpha / Max_value
-				-- Finish the Result
-			Result := [r.max (0), g.max (0), b.max (0), a.max (0), a]
+				-- Finish the Result, clamping to zero
+			Result := [r.max (0), g.max (0), b.max (0), a.max (0)]
+		ensure
+			red_in_range: Result.red >= 0.0 and Result.red <= 1.0
+			green_in_range: Result.green >= 0.0 and Result.green <= 1.0
+			blue_in_range: Result.blue >= 0.0 and Result.blue <= 1.0
+			alpha_in_range: Result.alpha >= 0.0 and Result.alpha <= 1.0
 		end
 
 	as_rgba_8: TUPLE [red, green, blue, alpha: NATURAL_8]

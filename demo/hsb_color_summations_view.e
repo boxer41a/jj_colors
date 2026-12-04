@@ -312,7 +312,7 @@ create c
 		do
 			create Result
 			create fac
-			c := as_ev_color (a_color)
+			c := color_to_ev_color (a_color)
 			create rec.make_rectangle (100, 100, a_width, a_height)
 			rec.set_background_color (c)
 --			rec.set_foreground_color (c)
