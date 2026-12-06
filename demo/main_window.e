@@ -62,9 +62,9 @@ feature {NONE} -- Initialization
 			extend (h_split)
 			h_split.extend (left_split)
 			h_split.extend (right_split)
---			left_split.extend (hsb_spectrum_view)
---			left_split.extend (hsb_blender_view)
---			right_split.extend (html_colors_view)
+			left_split.extend (hsb_spectrum_view)
+			left_split.extend (hsb_blender_view)
+			right_split.extend (html_colors_view)
 			right_split.extend (hsb_image_view)
 				-- Position scrollbars
 --			html_colors_view.resize_if_necessary
